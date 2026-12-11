@@ -1,4 +1,4 @@
-"""Check the cached AI advice of the login-mode jobs against their writing guides (the acceptance check of PR "面試回饋改版").
+"""Check the cached AI advice of the login-mode jobs against their writing guides (the acceptance check of PR "回饋改版").
 
 Prints, per account, the stable features of every group and the full text of every CURRENT advice (its basis matches the present
 stable lists and prompt version; older advice is hidden in the UI too), then checks ALL fields (summary, do, why, test, avoid):

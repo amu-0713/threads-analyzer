@@ -52,7 +52,7 @@
 | 轉發 | 57.1% | 100% | JSON `text_post_app_info.repost_count` | **DOM 的「轉發」數字 = 轉發 + 引用**（已驗證：442 篇那則 32+2=34、502 篇那則 21+8=29），無法拆開 |
 | 引用 | 0% | 100% | JSON `text_post_app_info.quote_count` | 只有 JSON 能單獨取得 |
 | 貼文 URL | 100% | 100% | JSON `code` 組成 `https://www.threads.com/@<user>/post/<code>` | |
-| （附加）分享數 | DOM 有顯示 | JSON `text_post_app_info.reshare_count` | JSON | 題目沒要求，但可以當作額外的互動指標 |
+| （附加）分享數 | DOM 有顯示 | JSON `text_post_app_info.reshare_count` | JSON | 需求沒要求，但可以當作額外的互動指標 |
 
 **結論：JSON（SSR 內嵌）的欄位明顯比 DOM 完整且結構化**，引用數更是只有 JSON 有。DOM 只適合作為備援或交叉驗證。dcard.tw 的結果相同（JSON 的讚、回覆、轉發、引用都是 100%）。
 
@@ -79,12 +79,12 @@
 | 方案 | 能否滿 30 篇 | 觀看數 | 合規與穩定性 | 評估 |
 |---|---|---|---|---|
 | A. 未登入 Playwright（本次測試） | ❌ 只有 7–9 篇 | ❌ | 合規，但改版就容易壞 | 只能當「即時取樣」 |
-| B. 登入後用 Playwright 捲動 | 可能可以 | ❌ | 違反題目限制（不可登入），也有違反服務條款和封號的風險 | **不採用** |
+| B. 登入後用 Playwright 捲動 | 可能可以 | ❌ | 違反需求限制（不可登入），也有違反服務條款和封號的風險 | **不採用** |
 | C. 官方 Threads API | 只能查**已授權的自己帳號**（`/me/threads` + Insights 有觀看數）。查任意公開帳號要靠 profile discovery 類權限，需要 App Review，**是否開放、會回傳哪些欄位還要再查證** | ✅（僅限自己的帳號） | 最合規、最穩定 | 適合「分析自己的帳號」這種情境 |
 | D. Mock dataset | ✅ | 可以模擬 | 無風險 | 用來展示分析流程 |
 
 **建議（混合式）**：
-1. 主流程保留 **Playwright 未登入 + 解析 SSR 內嵌 JSON**（優先讀 JSON，DOM 只當備援），誠實呈現「實際抓到 N 篇」。這符合題目「指定用 Playwright」的要求。
+1. 主流程保留 **Playwright 未登入 + 解析 SSR 內嵌 JSON**（優先讀 JSON，DOM 只當備援），誠實呈現「實際抓到 N 篇」。這符合需求「指定用 Playwright」的規定。
 2. 不足 30 篇時，**自動切換到 mock dataset**。mock 的 schema 直接沿用本次實測的欄位（`taken_at`、`caption.text`、`like_count`、`direct_reply_count`、`repost_count`、`quote_count`、`reshare_count`、`code`），數值分布參考實測貼文。在 UI 和報告中明確標示「實測 N 篇 + 模擬 M 篇」以及原因：未登入有登入牆。
 3. 架構預留官方 API 的資料來源介面。如果使用者授權自己的帳號，就改走 API，並開放觀看數欄位。
 4. PRD 的欄位定稿：`views` 設為**選填（nullable）**；互動率改用 `(讚+回覆+轉發+引用) / 粉絲數`；轉發和引用分開存。
@@ -115,9 +115,9 @@
 
 ### 結論
 
-1. **官方 API 無法完成本題目標。** 要分析第三方品牌帳號，需要進階存取（App Review），開發模式只能查 Meta 的 4 個官方帳號；而且即使查得到，`profile_posts` 也沒有任何互動數欄位，只能拿到文字、時間、連結。
+1. **官方 API 無法完成本專案目標。** 要分析第三方品牌帳號，需要進階存取（App Review），開發模式只能查 Meta 的 4 個官方帳號；而且即使查得到，`profile_posts` 也沒有任何互動數欄位，只能拿到文字、時間、連結。
 2. 觀看數和互動數只能由**帳號擁有者**授權自己的帳號，透過 `/{media-id}/insights` 取得。因此官方 API 只適合「分析自己的帳號」的情境，這一條要留給 PRD 作為擴充方向。
-3. 對這份筆試，官方 API 不是可行的主要資料來源。依第 6 節的混合式建議，主流程仍是未登入 Playwright，不足時用 mock dataset。
+3. 對這個專案，官方 API 不是可行的主要資料來源。依第 6 節的混合式建議，主流程仍是未登入 Playwright，不足時用 mock dataset。
 4. 未實測的部分（實際錯誤訊息、查 @meta 時的真實回傳）不影響以上結論，這些結論都來自文件本身。
 
 ## 8. 單篇貼文頁（T1c）
